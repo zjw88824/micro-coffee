@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: coffee-gateway
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+      discovery:
+        server-addr: ${spring.cloud.nacos.server-addr}
+      config:
+        server-addr: ${spring.cloud.nacos.server-addr}
+        file-extension: yaml
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: coffee-order-route
+              uri: lb://coffee-order
+              predicates:
+                - Path=/order/**
+            - id: coffee-coupon-route
+              uri: lb://coffee-coupon
+              predicates:
+                - Path=/coupon/**
+  config:
+    import:
+      - optional:nacos:${spring.application.name}.yaml
